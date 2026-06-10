@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Life Happiness Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+<!-- ========== LOGIN SCREEN ========== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="login-card glass-card">
+    <div class="login-logo">🛡️</div>
+    <h2 class="login-title">Admin Access</h2>
+    <p class="login-sub">Life Happiness Survey Dashboard</p>
+    <div class="login-form">
+      <div class="input-group">
+        <label class="field-label">Username</label>
+        <input type="text" id="adminUser" class="glass-input" placeholder="admin" autocomplete="off" />
+      </div>
+      <div class="input-group">
+        <label class="field-label">Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="adminPass" class="glass-input" placeholder="••••••••" />
+          <button class="show-pwd" onclick="togglePwd()" type="button">👁</button>
+        </div>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    </div>
+    <p class="login-hint">Demo credentials: admin / admin123</p>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD ========== -->
+<div id="dashboard" class="dashboard" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">💙</span>
+      <span class="brand-text">LHS Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link active" data-tab="overview" onclick="switchTab('overview',this)">
+        <span class="nav-icon">📊</span><span>Overview</span>
+      </a>
+      <a class="nav-link" data-tab="submissions" onclick="switchTab('submissions',this)">
+        <span class="nav-icon">📋</span><span>Submissions</span>
+      </a>
+      <a class="nav-link" data-tab="analytics" onclick="switchTab('analytics',this)">
+        <span class="nav-icon">📈</span><span>Analytics</span>
+      </a>
+      <a class="nav-link" data-tab="reviews" onclick="switchTab('reviews',this)">
+        <span class="nav-icon">⭐</span><span>Reviews</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">Sign Out 🚪</button>
+    </div>
+  </aside>
+
+  <!-- Mobile sidebar toggle -->
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- HEADER -->
+    <header class="dash-header">
+      <div class="header-left">
+        <h1 class="dash-title" id="dashTitle">Overview</h1>
+        <p class="dash-sub" id="dashSub">Survey analytics and insights</p>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" onclick="refreshData()" title="Refresh">🔄</button>
+        <button class="icon-btn theme-toggle-admin" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+        <div class="admin-badge">Admin</div>
+      </div>
+    </header>
+
+    <!-- ====== TAB: OVERVIEW ====== -->
+    <div class="tab-content active" id="tab-overview">
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">Total Submissions</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">😊</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statFine">0</div>
+            <div class="stat-label">Feeling Fine</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statAvgRating">0</div>
+            <div class="stat-label">Avg Happiness</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statConsent">0%</div>
+            <div class="stat-label">Data Consent</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3 class="chart-title">Feeling Distribution</h3>
+          <canvas id="chartFeeling" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Average Ratings by Category</h3>
+          <canvas id="chartRadar" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Website Star Ratings</h3>
+          <canvas id="chartStars" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== TAB: SUBMISSIONS ====== -->
+    <div class="tab-content" id="tab-submissions">
+      <!-- Toolbar -->
+      <div class="table-toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by name…" oninput="filterTable()" />
+        </div>
+        <div class="filter-wrap">
+          <input type="date" id="dateFrom" class="date-input" onchange="filterTable()" />
+          <span class="filter-sep">to</span>
+          <input type="date" id="dateTo"   class="date-input" onchange="filterTable()" />
+        </div>
+        <div class="export-btns">
+          <button class="export-btn csv-btn" onclick="exportCSV()">⬇ CSV</button>
+          <button class="export-btn xlsx-btn" onclick="exportExcel()">⬇ Excel</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table class="data-table" id="submissionsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Feeling</th>
+              <th>Avg Score</th>
+              <th>Site Rating</th>
+              <th>Consent</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="empty-row">No data yet. Complete the survey first!</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableCount">Showing 0 submissions</span>
+      </div>
+    </div>
+
+    <!-- ====== TAB: ANALYTICS ====== -->
+    <div class="tab-content" id="tab-analytics">
+      <div class="charts-row single-col">
+        <div class="chart-card wide">
+          <h3 class="chart-title">Happiness Scores Over Time</h3>
+          <canvas id="chartTimeline" height="120"></canvas>
+        </div>
+        <div class="chart-card wide">
+          <h3 class="chart-title">All Question Average Scores</h3>
+          <canvas id="chartBar" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== TAB: REVIEWS ====== -->
+    <div class="tab-content" id="tab-reviews">
+      <div class="reviews-header">
+        <div class="avg-stars">
+          <div class="big-star-num" id="avgStarNum">—</div>
+          <div class="big-stars" id="avgStarDisplay">—</div>
+          <div class="big-star-label">Average Rating</div>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid">
+        <p class="empty-msg">No reviews yet.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal-card glass-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

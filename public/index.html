@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Happiness Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ========== LOADING SCREEN ========== -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loader-inner">
+    <div class="loader-ring"></div>
+    <div class="loader-ring ring-2"></div>
+    <div class="loader-ring ring-3"></div>
+    <p class="loader-text">Loading your experience…</p>
+  </div>
+</div>
+
+<!-- ========== THEME TOGGLE ========== -->
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">
+  <span class="theme-icon sun">☀️</span>
+  <span class="theme-icon moon">🌙</span>
+</button>
+
+<!-- ========== PROGRESS BAR ========== -->
+<div class="progress-container" id="progressContainer" style="display:none;">
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <span class="progress-label" id="progressLabel">0%</span>
+</div>
+
+<!-- ========== SURVEY WRAPPER ========== -->
+<div class="survey-wrapper" id="surveyWrapper">
+
+  <!-- *** STEP 0: LANDING PAGE *** -->
+  <section class="survey-step active" id="step-0">
+    <div class="glass-card landing-card">
+      <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+      <div class="landing-content">
+        <div class="landing-emoji-top">✨</div>
+        <h1 class="landing-title">Hello,<br/><span class="gradient-text">How Are You?</span></h1>
+        <p class="landing-subtitle">Take 2 minutes to check in with yourself.<br/>This survey helps you reflect on your happiness.</p>
+        <div class="feeling-buttons">
+          <button class="feeling-btn fine-btn" id="fineBtn" onclick="handleFeeling('fine')">
+            <span class="btn-emoji">😊</span>
+            <span class="btn-label">Fine</span>
+          </button>
+          <button class="feeling-btn notfine-btn" id="notFineBtn" onclick="handleFeeling('notfine')">
+            <span class="btn-emoji">😔</span>
+            <span class="btn-label">Not Fine</span>
+          </button>
+        </div>
+        <!-- Not Fine message (hidden by default) -->
+        <div class="notfine-message" id="notFineMsg">
+          <div class="notfine-card">
+            <span class="notfine-heart">❤️</span>
+            <p>We hope things get better soon.<br/>You're not alone — we're here with you.</p>
+            <button class="continue-btn" onclick="goToStep(1)">Continue the Survey →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 1: USER INFO *** -->
+  <section class="survey-step" id="step-1">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">About You</div>
+        <h2>What's your name?</h2>
+        <p class="step-desc">Let's get acquainted before we dive in.</p>
+      </div>
+      <div class="input-group">
+        <input type="text" id="nameInput" class="glass-input" placeholder="Your full name…" autocomplete="off" maxlength="60" />
+        <div class="input-hint" id="nameHint"></div>
+      </div>
+      <div class="step-footer">
+        <button class="nav-btn primary-btn" onclick="submitName()">Continue <span>→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 2: Q1 – Name Rating *** -->
+  <section class="survey-step" id="step-2">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 1 of 7</div>
+        <h2 id="q1-title">How much do you like your name?</h2>
+        <p class="step-desc">There are no wrong answers here.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>Not at all</span><span>Absolutely love it</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q1" oninput="updateSlider('q1')" />
+        <div class="slider-display" id="display-q1">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q1">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(1)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q1', 2, 3)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 3: Q2 – Life Happiness *** -->
+  <section class="survey-step" id="step-3">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 2 of 7</div>
+        <h2>How happy are you with your life?</h2>
+        <p class="step-desc">Consider everything — work, relationships, health.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>Very unhappy</span><span>Extremely happy</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q2" oninput="updateSlider('q2')" />
+        <div class="slider-display" id="display-q2">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q2">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(2)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q2', 3, 4)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 4: Q3 – Lifestyle *** -->
+  <section class="survey-step" id="step-4">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 3 of 7</div>
+        <h2>How satisfied are you with your current lifestyle?</h2>
+        <p class="step-desc">Your daily routines, habits, and choices.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>Very unsatisfied</span><span>Completely satisfied</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q3" oninput="updateSlider('q3')" />
+        <div class="slider-display" id="display-q3">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q3">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(3)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q3', 4, 5)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 5: Q4 – Future Confidence *** -->
+  <section class="survey-step" id="step-5">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 4 of 7</div>
+        <h2>How confident are you about your future?</h2>
+        <p class="step-desc">Your outlook on what lies ahead.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>Very anxious</span><span>Very confident</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q4" oninput="updateSlider('q4')" />
+        <div class="slider-display" id="display-q4">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q4">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(4)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q4', 5, 6)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 6: Q5 – Mental Peace *** -->
+  <section class="survey-step" id="step-6">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 5 of 7</div>
+        <h2>How would you rate your mental peace?</h2>
+        <p class="step-desc">Your inner calm, stress levels, and mindfulness.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>Very stressed</span><span>Completely at peace</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q5" oninput="updateSlider('q5')" />
+        <div class="slider-display" id="display-q5">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q5">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(5)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q5', 6, 7)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 7: Q6 – Motivation *** -->
+  <section class="survey-step" id="step-7">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 6 of 7</div>
+        <h2>How motivated are you to achieve your goals?</h2>
+        <p class="step-desc">Your drive, ambition, and sense of purpose.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>No motivation</span><span>Highly motivated</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q6" oninput="updateSlider('q6')" />
+        <div class="slider-display" id="display-q6">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q6">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(6)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q6', 7, 8)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 8: Q7 – Relationships *** -->
+  <section class="survey-step" id="step-8">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Question 7 of 7</div>
+        <h2>How strong are your relationships with family and friends?</h2>
+        <p class="step-desc">Connection, support, and love in your life.</p>
+      </div>
+      <div class="slider-section">
+        <div class="slider-labels"><span>Very weak</span><span>Incredibly strong</span></div>
+        <input type="range" min="1" max="10" value="5" class="rating-slider" id="slider-q7" oninput="updateSlider('q7')" />
+        <div class="slider-display" id="display-q7">
+          <span class="slider-number">5</span>
+          <span class="slider-emoji" id="emoji-q7">😐</span>
+        </div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(7)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="saveAndNext('q7', 8, 9)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 9: REVIEW PAGE *** -->
+  <section class="survey-step" id="step-9">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Your Feedback</div>
+        <h2>How did you like this website?</h2>
+        <p class="step-desc">Your feedback helps us improve.</p>
+      </div>
+      <div class="star-rating-section">
+        <div class="stars-container" id="starsContainer">
+          <span class="star" data-value="1" onclick="setStar(1)">★</span>
+          <span class="star" data-value="2" onclick="setStar(2)">★</span>
+          <span class="star" data-value="3" onclick="setStar(3)">★</span>
+          <span class="star" data-value="4" onclick="setStar(4)">★</span>
+          <span class="star" data-value="5" onclick="setStar(5)">★</span>
+        </div>
+        <p class="star-label" id="starLabel">Select a rating</p>
+      </div>
+      <div class="input-group">
+        <textarea id="feedbackText" class="glass-input glass-textarea" placeholder="Share your experience… (optional)" rows="4" maxlength="500"></textarea>
+        <div class="char-count" id="charCount">0 / 500</div>
+      </div>
+      <div class="step-footer two-btn">
+        <button class="nav-btn ghost-btn" onclick="goToStep(8)">← Back</button>
+        <button class="nav-btn primary-btn" onclick="submitReview()">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 10: DATA CONSENT *** -->
+  <section class="survey-step" id="step-10">
+    <div class="glass-card">
+      <div class="step-header">
+        <div class="step-badge">Privacy Choice</div>
+        <h2>Share your data?</h2>
+        <p class="step-desc">Would you like to share your survey responses with the admin for analysis and improvement?</p>
+      </div>
+      <div class="consent-options">
+        <button class="consent-btn yes-btn" onclick="setConsent(true)">
+          <span class="consent-icon">✅</span>
+          <div class="consent-text">
+            <strong>Yes, share my data</strong>
+            <small>Help us improve the survey experience</small>
+          </div>
+        </button>
+        <button class="consent-btn no-btn" onclick="setConsent(false)">
+          <span class="consent-icon">🔒</span>
+          <div class="consent-text">
+            <strong>No, stay anonymous</strong>
+            <small>Only your review will be saved</small>
+          </div>
+        </button>
+      </div>
+      <div class="step-footer">
+        <button class="nav-btn ghost-btn" onclick="goToStep(9)">← Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- *** STEP 11: THANK YOU PAGE *** -->
+  <section class="survey-step" id="step-11">
+    <div class="glass-card thankyou-card">
+      <div class="thankyou-header">
+        <div class="thankyou-emoji">❤️</div>
+        <h2>Thank You For Participating!</h2>
+        <p class="thankyou-sub" id="thankYouSub">Here's a summary of your responses.</p>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="happiness-score-card">
+        <p class="score-label">Your Happiness Score</p>
+        <div class="score-ring" id="scoreRing">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="50"/>
+          </svg>
+          <div class="score-inner">
+            <span class="score-num" id="scoreNum">0</span>
+            <span class="score-denom">/10</span>
+          </div>
+        </div>
+        <p class="score-message" id="scoreMessage"></p>
+      </div>
+      <button class="restart-btn" onclick="restartSurvey()">Take Survey Again 🔄</button>
+    </div>
+  </section>
+
+</div><!-- /survey-wrapper -->
+
+<!-- ========== TOAST NOTIFICATION ========== -->
+<div class="toast" id="toast"></div>
+
+<script src="js/survey.js"></script>
+</body>
+</html>
